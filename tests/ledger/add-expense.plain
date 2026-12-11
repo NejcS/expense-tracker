@@ -1,0 +1,28 @@
+---
+module: ledger
+func_id: add-expense
+---
+
+***conformance tests***
+
+# first-two-adds-get-ids-one-and-two
+Adding one :Expense: to a fresh :ExpenseFile: and then a second one gives the first the id 1 and the second the id 2.
+- Each add returns the stored :Expense:.
+- Reading the :ExpenseFile: after both adds returns exactly those two :Expense: items in id order.
+
+# amount-stored-with-two-decimals
+Adding an :Expense: with the amount "5" stores and returns the amount "5.00".
+
+# category-is-trimmed
+Adding an :Expense: with the category "  food  " stores the category "food".
+
+# note-defaults-to-empty-text
+Adding an :Expense: without a note stores an empty note.
+
+# note-is-trimmed
+Adding an :Expense: with the note "  lunch with Ana  " stores the note "lunch with Ana".
+
+***acceptance tests***
+
+# reject-zero-amount
+Adding an :Expense: with the amount "0" raises an error and the :ExpenseFile: keeps no items.

@@ -1,0 +1,5 @@
+template_dir: template
+tests-folder: tests
+unittests-script: ./test_scripts/run_unittests_python.sh
+conformance-tests-script: ./test_scripts/run_conformance_tests_python.sh
+api: http://localhost:5000

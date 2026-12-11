@@ -1,0 +1,14 @@
+---
+module: cli
+func_id: run-cli
+---
+
+***conformance tests***
+
+# list-command-is-accepted
+:RunCLI: called with "--file", a path where no file exists, and "list" returns 0 and the calling process keeps running.
+
+# report-command-is-accepted
+:RunCLI: called with "--file", a path where no file exists, and "report" returns 0 and the calling process keeps running.
+
+***acceptance tests***

@@ -1,0 +1,17 @@
+---
+module: ledger
+func_id: list-expenses
+---
+
+***conformance tests***
+
+# list-every-expense
+:ListExpenses: with no category filter on a :Ledger: holding three :Expense: items returns all three.
+
+# filter-matches-category-exactly
+:ListExpenses: with the category filter "food" on a :Ledger: holding two "food" items, one "travel" item and one "Food" item returns only the two "food" items.
+
+# results-sorted-by-id
+:ListExpenses: on a :Ledger: whose :ExpenseFile: holds the ids 3, 1 and 2 in that order returns them in the order 3, 2, 1.
+
+***acceptance tests***

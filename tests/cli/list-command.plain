@@ -1,0 +1,17 @@
+---
+module: cli
+func_id: list-command
+---
+
+***conformance tests***
+
+# list-every-row
+Running "list" on an :ExpenseFile: holding the :Expense: with id 1, date "2024-03-01", amount "12.50", category "food" and note "lunch" prints the row "#1 | 2024-03-01 | 12.50 | food | lunch" and returns 0.
+
+# list-filtered-by-category
+After adding :Expense: items in the categories "food" and "travel", running "list --category food" prints only the "food" rows, ordered by id descending, and returns 0.
+
+# list-with-no-expenses
+Running "list" on an :ExpenseFile: with no :Expense: item prints exactly "No expenses recorded." and returns 0.
+
+***acceptance tests***

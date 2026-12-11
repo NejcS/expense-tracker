@@ -1,0 +1,21 @@
+---
+module: budget
+func_id: summarize-expenses
+---
+
+***conformance tests***
+
+# summarize-two-categories
+Summarizing a :Ledger: holding three :Expense: items across the categories "food" and "travel" returns a :BudgetReport: with two :CategoryTotal: entries.
+- The :CategoryTotal: entries are sorted by "category" in ascending order.
+- Each "total" is the exact sum of that category's amounts, with two decimal places.
+- The report "total" is the sum of all three amounts.
+
+# summarize-with-month-filter
+Summarizing with the month filter "2024-03" includes only the :Expense: items whose "date" begins with "2024-03".
+- An :Expense: dated "2024-02-28" is left out of the :BudgetReport:.
+
+# summarize-empty-ledger
+Summarizing a :Ledger: with no :Expense: item returns a :BudgetReport: whose "categories" is an empty list and whose "total" is "0.00".
+
+***acceptance tests***

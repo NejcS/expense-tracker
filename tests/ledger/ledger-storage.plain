@@ -1,0 +1,24 @@
+---
+module: ledger
+func_id: ledger-storage
+---
+
+***conformance tests***
+
+# read-missing-file
+A :Ledger: created for a path where no file exists reads an empty list of :Expense: items.
+
+# read-empty-file
+A :Ledger: created for a path holding a file of zero bytes reads an empty list of :Expense: items.
+
+# write-then-read-keeps-file-order
+A :Ledger: writes two :Expense: items, the first with the category "food" and the second with the category "travel", then reads them back in that same order.
+- The :ExpenseFile: holds a JSON array of two objects in the format :ExpenseFile: defines.
+
+# write-creates-parent-folders
+A :Ledger: created for the path "data/sub/expenses.json", where the folder "data" does not exist, writes one :Expense: and both the folders and the file are created.
+
+# write-replaces-whole-file
+A :Ledger: whose :ExpenseFile: holds three :Expense: items writes a list of one :Expense:, and reading the :ExpenseFile: then returns only that one :Expense:.
+
+***acceptance tests***

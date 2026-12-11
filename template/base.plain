@@ -1,0 +1,68 @@
+---
+description: Shared domain concepts, Python implementation reqs, and conformance test reqs for the expense tracker.
+---
+
+***definitions***
+
+- :User: is a person who tracks personal expenses with the command-line tool.
+
+- :Amount: is a monetary value in a single, unnamed currency.
+  - :Amount: is always greater than zero.
+  - :Amount: has at most two decimal places.
+  - :Amount: is written as text with exactly two decimal places, for example "5.00" or "12.50".
+
+- :Expense: is one recorded spending item.
+  - It has an "id": a whole number greater than zero, unique among all recorded expenses.
+  - It has a "date": a calendar date written as text in "YYYY-MM-DD" format.
+  - It has an "amount": an :Amount:.
+  - It has a "category": a non-empty text label, kept exactly as given after trimming surrounding spaces.
+  - It has a "note": free text, or an empty string when no note was given.
+
+- :ExpenseFile: is the file on disk that stores every :Expense:.
+  - It holds a JSON array; each element is one :Expense: written as a JSON object.
+  - The object keys appear in this order: "id", "date", "amount", "category", "note".
+  - "id" is written as a JSON number; the other four values are written as JSON strings.
+  - The file is UTF-8 text, indented with two spaces, and ends with a single newline character.
+  - A missing or empty :ExpenseFile: represents an empty list of :Expense: items.
+  - Its default path is "expenses.json" in the current working directory.
+
+***implementation reqs***
+
+- :Implementation: must be written in Python 3.11 or newer.
+
+- :Implementation: must use only the Python standard library. It must not depend on any third-party package.
+
+- :Implementation: must do all money math and formatting with exact decimal arithmetic, never binary floating point.
+  - Amounts are parsed, summed, and formatted so every result has exactly two decimal places.
+
+- In memory, an :Expense: is a mapping with the keys "id", "date", "amount", "category", and "note".
+  - "id" is a whole number.
+  - "amount" is a text string with exactly two decimal places.
+  - "date", "category", and "note" are text strings.
+
+- :Implementation: reports invalid input by raising a ValueError whose message describes the problem in plain words.
+
+- All imports must appear at the top of each source file, never inside a function.
+
+- :UnitTests: must be written with the Python standard-library unittest framework.
+  - :UnitTests: file names must match the pattern "test_*.py" so "python -m unittest discover" finds them.
+  - If :UnitTests: are placed in a subfolder, that subfolder must contain an "__init__.py" file.
+  - :UnitTests: must cover the important behavior of each component without redundant duplication.
+
+***test reqs***
+
+- :ConformanceTests: are written in Python using the standard-library unittest framework.
+
+- :ConformanceTests: are run with the command "python -m unittest discover".
+  - If :ConformanceTests: are placed in a subfolder, that subfolder must contain an "__init__.py" file.
+
+- :ConformanceTests: must be implemented and executed. Do not use unittest.skip() or any other skip mechanism.
+
+- :ConformanceTests: must import the components under test from their real generated module paths.
+  - They must not guess a module file name derived from a concept name.
+
+- When a spec does not require a specific error type, :ConformanceTests: must not assert a specific error type.
+  - Instead they check that an error is raised for the invalid input.
+
+- :ConformanceTests: must use a temporary :ExpenseFile: path and pass that path in explicitly.
+  - They must not rely on the default "expenses.json" path or on the current working directory's contents.

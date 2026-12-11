@@ -1,0 +1,19 @@
+---
+module: cli
+func_id: report-command
+---
+
+***conformance tests***
+
+# report-two-categories
+After adding three :Expense: items across the categories "food" and "travel", running "report" prints one "<category>: <total>" line per category and then one "Total: <total>" line, and returns 0.
+- The category lines are sorted by category in ascending order.
+- Each category total and the final total are the exact sums of the amounts.
+
+# report-with-month-filter
+Running "report --month 2024-03" counts only the :Expense: items dated in March 2024 and returns 0.
+
+# report-with-no-expenses
+Running "report" on an :ExpenseFile: with no :Expense: item prints exactly "Nothing to report." and returns 0.
+
+***acceptance tests***

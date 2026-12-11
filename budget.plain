@@ -1,0 +1,59 @@
+---
+import:
+  - base
+requires:
+  - ledger
+exported_concepts:
+  - :Budget:
+  - :SummarizeExpenses:
+  - :BudgetReport:
+  - :CategoryTotal:
+description: Budget module. Summarizes expenses by category. Requires the ledger module.
+---
+
+***definitions***
+
+- :CategoryTotal: is the summed :Amount: of every :Expense: in one category.
+  - It has a "category": the category label.
+  - It has a "total": the sum of those amounts, written with exactly two decimal places.
+
+- :BudgetReport: is the result of summarizing :Expense: items.
+  - It has "categories": a list of :CategoryTotal:, sorted by "category" in ascending order.
+  - It has a "total": the sum of every included :Expense: amount, written with exactly two decimal places.
+
+- :Budget: turns :Expense: items into a :BudgetReport:.
+  - A :Budget: is created from a :Ledger:.
+
+- :SummarizeExpenses: is the :Budget: operation that builds a :BudgetReport:.
+
+***implementation reqs***
+
+- :Budget: is implemented as a class named "Budget" in a source file named "budget.py".
+  - The class is created with one argument: a :Ledger: instance.
+
+- :SummarizeExpenses: is implemented as a method "summarize(month)".
+  - "month" has a default value that means "no filter".
+  - The method returns a :BudgetReport: mapping.
+
+- A :BudgetReport: is a mapping with keys "categories" and "total".
+  - "categories" is a list of :CategoryTotal: mappings.
+
+- A :CategoryTotal: is a mapping with keys "category" and "total".
+  - "total" is a text string with exactly two decimal places.
+
+***functional specs***
+
+# summarize-expenses
+:SummarizeExpenses: turns the :Expense: items of a :Ledger: into a :BudgetReport:.
+- A :Budget: is created from one :Ledger:.
+- :SummarizeExpenses: reads every :Expense: from the :Ledger: using :ListExpenses: with no category filter.
+- :SummarizeExpenses: takes an optional month filter, given as text in "YYYY-MM" format.
+  - A given month filter must be a real year and month, with the month from 01 through 12.
+    - Otherwise :SummarizeExpenses: raises an error.
+  - With a month filter, only :Expense: items whose "date" begins with that "YYYY-MM" text are included.
+  - With no month filter, every :Expense: item is included.
+- :SummarizeExpenses: groups the included :Expense: items by their exact "category".
+- For each category it sums the amounts with exact decimal arithmetic and builds a :CategoryTotal:.
+- The report's "categories" are sorted by "category" in ascending order.
+- The report's "total" is the sum of all included amounts.
+- When no :Expense: item is included, "categories" is an empty list and "total" is "0.00".

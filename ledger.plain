@@ -1,0 +1,65 @@
+---
+import:
+  - base
+exported_concepts:
+  - :Ledger:
+  - :AddExpense:
+  - :ListExpenses:
+description: Ledger module. Persistent storage and basic operations over expenses.
+---
+
+***definitions***
+
+- :Ledger: stores and retrieves :Expense: items in one :ExpenseFile:.
+  - A :Ledger: is tied to a single :ExpenseFile: path.
+
+- :AddExpense: is the :Ledger: operation that records a new :Expense:.
+
+- :ListExpenses: is the :Ledger: operation that returns recorded :Expense: items.
+
+***implementation reqs***
+
+- :Ledger: is implemented as a class named "Ledger" in a source file named "ledger.py".
+  - The class is created with one argument: the :ExpenseFile: path.
+
+- :AddExpense: is implemented as a method "add_expense(date, amount, category, note)".
+  - "note" has a default value of an empty string.
+  - The method returns the stored :Expense: mapping.
+
+- :ListExpenses: is implemented as a method "list_expenses(category)".
+  - "category" has a default value that means "no filter".
+
+- Reading and writing the :ExpenseFile: are implemented as methods "load()" and "save(expenses)".
+
+***functional specs***
+
+# ledger-storage
+:Ledger: keeps every :Expense: in its :ExpenseFile:.
+- A :Ledger: is created from one file path that names its :ExpenseFile:.
+- :Ledger: reads every stored :Expense: from its :ExpenseFile:.
+  - Reading a missing or empty :ExpenseFile: returns an empty list.
+  - Stored items are returned in the same order they appear in the :ExpenseFile:.
+- :Ledger: writes a list of :Expense: items to its :ExpenseFile: in the format defined by :ExpenseFile:.
+  - Writing creates the :ExpenseFile: and any missing parent folders when they do not exist.
+  - Writing replaces the whole file with the given list.
+
+# add-expense
+:AddExpense: records a new :Expense: and returns it.
+- Its inputs are a date, an amount, a category, and an optional note.
+- The date must be text in "YYYY-MM-DD" format and a real calendar date.
+  - Otherwise :AddExpense: raises an error and leaves the :ExpenseFile: unchanged.
+- The amount must be text that reads as a number greater than zero with at most two decimal places.
+  - Otherwise :AddExpense: raises an error and leaves the :ExpenseFile: unchanged.
+  - The stored amount is the input written as an :Amount: with exactly two decimal places.
+- The category must not be empty after trimming surrounding spaces.
+  - Otherwise :AddExpense: raises an error and leaves the :ExpenseFile: unchanged.
+  - The stored category is the trimmed text.
+- When no note is given, the stored note is an empty string. Otherwise it is the given text without surrounding spaces.
+- The new :Expense: gets an "id" of one plus the largest existing "id", or 1 when the :ExpenseFile: has no items.
+- :AddExpense: appends the new :Expense: to the stored items and writes them all back to the :ExpenseFile:.
+
+# list-expenses
+:ListExpenses: returns recorded :Expense: items.
+- With no category filter, it returns every stored :Expense:.
+- With a category filter, it returns only :Expense: items whose category is exactly equal to the filter.
+- The returned items are always sorted by "id" in descending order.

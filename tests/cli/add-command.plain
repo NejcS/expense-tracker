@@ -1,0 +1,21 @@
+---
+module: cli
+func_id: add-command
+---
+
+***conformance tests***
+
+# add-two-expenses
+Running "add --amount 12.50 --category food --date 2024-03-01" on a fresh :ExpenseFile: and then "add --amount 4.00 --category travel --date 2024-03-02" prints "Added expense #1: 12.50 food on 2024-03-01" and then "Added expense #2: 4.00 travel on 2024-03-02", and returns 0 each time.
+- After both commands the :ExpenseFile: holds exactly those two :Expense: items in id order.
+
+# add-with-note
+Running "add --amount 7.25 --category food --date 2024-03-03 --note lunch" returns 0 and the stored :Expense: has the note "lunch".
+
+# add-without-date-uses-today
+Running "add --amount 3.00 --category food" with no "--date" returns 0 and prints a line whose date matches the "YYYY-MM-DD" pattern.
+
+***acceptance tests***
+
+# reject-zero-amount
+Running "add --amount 0 --category food --date 2024-03-01" writes a line beginning with "Error: " to standard error, returns 2, and stores no :Expense:.

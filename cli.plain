@@ -1,0 +1,94 @@
+---
+import:
+  - base
+requires:
+  - ledger
+  - budget
+description: Command-line interface for the expense tracker. Requires the ledger and budget modules.
+---
+
+***definitions***
+
+- :ExpenseCLI: is the command-line interface of the expense tracker.
+
+- :RunCLI: is the entry operation of :ExpenseCLI:.
+
+- :MainExecutableFile: is the runnable file that starts :ExpenseCLI:.
+
+***implementation reqs***
+
+- :MainExecutableFile: is named "expense_tracker.py".
+
+- :RunCLI: is implemented as a function named "run_cli(args)" in :MainExecutableFile:.
+  - "args" is a list of argument text strings.
+  - The function returns a whole-number exit code.
+
+- Command-line parsing uses the Python standard-library argparse module.
+  - A parsing error must not end the process. Instead :RunCLI: returns 2 and writes the parser message to standard error.
+
+- The add and report commands catch the ValueError raised by :AddExpense: or :SummarizeExpenses:.
+  - They write "Error: " followed by the error message to standard error and return 2.
+
+***test reqs***
+
+- :ConformanceTests: for :ExpenseCLI: import "run_cli" from :MainExecutableFile: and call it with an argument list.
+  - They assert on the returned exit code and on the captured standard output.
+
+- :ConformanceTests: for the add command must pass an explicit "--date" so results stay deterministic.
+  - A test of the default date must check that the printed date matches the "YYYY-MM-DD" pattern, not a fixed value.
+
+***functional specs***
+
+# run-cli
+:ExpenseCLI: starts through :RunCLI: in :MainExecutableFile:.
+- :RunCLI: takes a list of argument strings, which are the command-line arguments without the program name.
+- :RunCLI: returns a whole-number exit code and never ends the process itself.
+  - It returns 0 when the requested command succeeds.
+  - It returns 2 for a usage error, and writes a message describing the problem to standard error.
+- :RunCLI: accepts one global option "--file", whose value is the :ExpenseFile: path.
+  - "--file" must appear before the command name.
+  - When "--file" is left out, the path is "expenses.json" in the current working directory.
+- :RunCLI: accepts exactly three commands: "add", "list", and "report".
+  - When no command is given, :RunCLI: writes a usage message to standard error and returns 2.
+  - When an unknown command is given, :RunCLI: writes a usage message to standard error and returns 2.
+- When :MainExecutableFile: is run directly, it calls :RunCLI: with the command-line arguments.
+  - It then ends the process with the returned exit code.
+
+# add-command
+The "add" command of :RunCLI: records an :Expense:.
+- Usage: "add --amount AMOUNT --category CATEGORY [--date YYYY-MM-DD] [--note NOTE]".
+- "--amount" and "--category" are required. "--date" and "--note" are optional.
+- When "--date" is left out, the date is the current local date, written as "YYYY-MM-DD".
+- The command creates a :Ledger: for the "--file" path and calls :AddExpense:.
+  - It passes the date, amount, category, and note.
+- On success it prints one line to standard output and returns 0.
+  - The line is exactly "Added expense #<id>: <amount> <category> on <date>".
+  - <id>, <amount>, <category>, and <date> are the matching fields of the stored :Expense:.
+- When :AddExpense: raises an error, the command reports it.
+  - It writes "Error: " and the message to standard error, returns 2, and leaves the :ExpenseFile: unchanged.
+
+# list-command
+The "list" command of :RunCLI: prints the recorded :Expense: items.
+- Usage: "list [--category CATEGORY]".
+- "--category" is optional.
+- The command creates a :Ledger: for the "--file" path and calls :ListExpenses:.
+  - It passes the category filter when "--category" is given.
+- When one or more :Expense: items are returned, it prints one line per :Expense: and returns 0.
+  - The lines are printed in the returned order.
+  - Each line is the five fields joined with the separator " | " (space, vertical bar, space).
+  - The fields, in order, are "#" followed by the id, then the date, the amount, the category, and the note.
+- When no :Expense: item is returned, it prints exactly "No expenses recorded." and returns 0.
+
+# report-command
+The "report" command of :RunCLI: prints a :BudgetReport:.
+- Usage: "report [--month YYYY-MM]".
+- "--month" is optional.
+- The command creates a :Ledger: for the "--file" path and a :Budget: from that :Ledger:.
+  - It calls :SummarizeExpenses:, passing the month filter when "--month" is given.
+- When the :BudgetReport: has one or more :CategoryTotal: entries, it prints the report and returns 0.
+  - First it prints one line per :CategoryTotal:, in the report's order.
+    - Each line is exactly "<category>: <total>".
+  - Then it prints one final line, exactly "Total: <total>", using the :BudgetReport: "total".
+- When the :BudgetReport: has no :CategoryTotal: entry, it prints exactly "Nothing to report." and returns 0.
+- When :SummarizeExpenses: raises an error for an invalid "--month", the command reports it.
+  - It writes "Error: " and the message to standard error and returns 2.
