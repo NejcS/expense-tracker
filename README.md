@@ -28,7 +28,7 @@ cd ~/codeplain/expense-tracker
 codeplain cli.plain
 ```
 
-The generated code lands (gitignored) under `plain_modules/cli/`.
+The regenerated code lands (gitignored) under `plain_modules/cli/`.
 
 ## Use the built tool
 
