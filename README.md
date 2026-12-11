@@ -59,3 +59,7 @@ Exit codes: `0` on success, `2` on any usage or validation error (message on sta
 ./test_scripts/run_unittests_python.sh plain_modules/cli
 ./test_scripts/run_conformance_tests_python.sh plain_modules/cli conformance_tests/cli/<functionality>
 ```
+
+## Regeneration in the factory
+
+The workflow `regenerate` starts a regeneration of `cli.plain` in the regenerative software factory. After a successful regeneration, the factory commits the regenerated code to the folder `regenerated` on the same branch.
