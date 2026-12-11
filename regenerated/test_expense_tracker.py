@@ -7,47 +7,37 @@ from pathlib import Path
 from expense_tracker import run_cli
 
 
-def invoke(*args):
+def _run(args):
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        code = run_cli(list(args))
+        code = run_cli(args)
     return code, out.getvalue(), err.getvalue()
 
 
 class ExpenseTrackerUnitTests(unittest.TestCase):
     def setUp(self):
-        self._dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self._dir.cleanup)
-        self.file = str(Path(self._dir.name) / "expenses.json")
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.path = str(Path(self._tmp.name) / "e.json")
 
-    def test_no_command_is_usage_error(self):
-        code, _, err = invoke("--file", self.file)
+    def test_usage_errors_return_two(self):
+        for args in [[], ["bogus"], ["list", "--file", self.path], ["add", "--amount", "1"],
+                     ["--file", self.path, "add", "--category", "x"]]:
+            code, out, err = _run(args)
+            self.assertEqual(code, 2, args)
+            self.assertTrue(err)
+
+    def test_help_does_not_end_process(self):
+        self.assertEqual(_run(["--help"])[0], 0)
+
+    def test_invalid_month_reports_error(self):
+        code, out, err = _run(["--file", self.path, "report", "--month", "2024-13"])
         self.assertEqual(code, 2)
-        self.assertTrue(err)
-
-    def test_unknown_command_is_usage_error(self):
-        code, _, err = invoke("--file", self.file, "bogus")
-        self.assertEqual(code, 2)
-        self.assertTrue(err)
-
-    def test_missing_required_option(self):
-        code, _, err = invoke("--file", self.file, "add", "--category", "food")
-        self.assertEqual(code, 2)
-        self.assertTrue(err)
-
-    def test_file_option_after_command_is_usage_error(self):
-        code, _, _ = invoke("list", "--file", self.file)
-        self.assertEqual(code, 2)
-
-    def test_report_invalid_month(self):
-        code, out, err = invoke("--file", self.file, "report", "--month", "2024-13")
-        self.assertEqual((code, out), (2, ""))
         self.assertTrue(err.startswith("Error: "))
 
-    def test_list_filter_with_no_match(self):
-        invoke("--file", self.file, "add", "--amount", "1", "--category", "a", "--date", "2024-01-01")
-        code, out, _ = invoke("--file", self.file, "list", "--category", "b")
-        self.assertEqual((code, out), (0, "No expenses recorded.\n"))
+    def test_list_row_format_with_empty_note(self):
+        _run(["--file", self.path, "add", "--amount", "1", "--category", "a", "--date", "2024-01-01"])
+        self.assertEqual(_run(["--file", self.path, "list"])[1], "#1 | 2024-01-01 | 1.00 | a | \n")
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ cd ~/codeplain/expense-tracker
 codeplain cli.plain
 ```
 
-The generated code lands (gitignored) under `plain_modules/cli/`.
+The regenerated code lands (gitignored) under `plain_modules/cli/`.
 
 ## Use the built tool
 
@@ -63,3 +63,7 @@ Exit codes: `0` on success, `2` on any usage or validation error (message on sta
 ## Regeneration in the factory
 
 The workflow `regenerate` starts a regeneration of `cli.plain` in the regenerative software factory. After a successful regeneration, the factory commits the regenerated code to the folder `regenerated` on the same branch.
+
+## Regeneration factory
+
+This repository is a test project of the regeneration factory. The workflow `regenerate` starts a regeneration of a branch. The regenerated code is in the folder `regenerated/`. After a merge to `main`, the workflow `regenerate-merged` makes the saved state of the merged pull request the state of `main`.
