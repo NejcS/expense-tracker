@@ -1,6 +1,6 @@
 # Tells the factory that a label was added to an issue. For the label "factory", the factory writes a spec
 # change for the issue.
-name: spec-from-issue
+name: memento-from-issue
 
 on:
   issues:
