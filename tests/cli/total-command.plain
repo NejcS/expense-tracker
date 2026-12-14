@@ -1,0 +1,18 @@
+---
+module: cli
+func_id: total-command
+---
+
+***conformance tests***
+
+# total-of-all-expenses
+After adding :Expense: items with the amounts "10.10" in "food", "5.20" in "travel" and "0.10" in "food", running "total" prints exactly "15.40" and returns 0.
+
+# total-filtered-by-category
+After adding :Expense: items with the amounts "10.10" in "food", "5.20" in "travel" and "0.10" in "food", running "total --category food" prints exactly "10.20" and returns 0.
+
+# total-with-no-match
+Running "total" on an :ExpenseFile: with no :Expense: item prints exactly "0.00" and returns 0.
+- Running "total --category rent" on an :ExpenseFile: with only "food" items also prints exactly "0.00".
+
+***acceptance tests***
