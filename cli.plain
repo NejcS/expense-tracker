@@ -26,7 +26,7 @@ description: Command-line interface for the expense tracker. Requires the ledger
 - Command-line parsing uses the Python standard-library argparse module.
   - A parsing error must not end the process. Instead :RunCLI: returns 2 and writes the parser message to standard error.
 
-- The add and report commands catch the ValueError raised by :AddExpense: or :SummarizeExpenses:.
+- The add, remove and report commands catch the ValueError raised by :AddExpense:, :RemoveExpense: or :SummarizeExpenses:.
   - They write "Error: " followed by the error message to standard error and return 2.
 
 ***test reqs***
@@ -48,7 +48,7 @@ description: Command-line interface for the expense tracker. Requires the ledger
 - :RunCLI: accepts one global option "--file", whose value is the :ExpenseFile: path.
   - "--file" must appear before the command name.
   - When "--file" is left out, the path is "expenses.json" in the current working directory.
-- :RunCLI: accepts exactly three commands: "add", "list", and "report".
+- :RunCLI: accepts exactly four commands: "add", "list", "remove", and "report".
   - When no command is given, :RunCLI: writes a usage message to standard error and returns 2.
   - When an unknown command is given, :RunCLI: writes a usage message to standard error and returns 2.
 - When :MainExecutableFile: is run directly, it calls :RunCLI: with the command-line arguments.
@@ -78,6 +78,16 @@ The "list" command of :RunCLI: prints the recorded :Expense: items.
   - Each line is the five fields joined with the separator " | " (space, vertical bar, space).
   - The fields, in order, are "#" followed by the id, then the date, the amount, the category, and the note.
 - When no :Expense: item is returned, it prints exactly "No expenses recorded." and returns 0.
+
+# remove-command
+The "remove" command of :RunCLI: deletes an :Expense:.
+- Usage: "remove ID".
+- "ID" is required and is a whole number.
+- The command creates a :Ledger: for the "--file" path and calls :RemoveExpense: with the id.
+- On success it prints exactly "Removed expense #<id>" and returns 0.
+- When no :Expense: has this id, the command reports it.
+  - It writes "Error: " and the message to standard error, returns 2, and leaves the :ExpenseFile: unchanged.
+  - The message names the id and says that no expense has it.
 
 # report-command
 The "report" command of :RunCLI: prints a :BudgetReport:.

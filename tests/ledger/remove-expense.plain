@@ -1,0 +1,14 @@
+---
+module: ledger
+func_id: remove-expense
+---
+
+***conformance tests***
+
+# remove-existing-expense
+:RemoveExpense: with id 2 on a :Ledger: holding the ids 1, 2 and 3 returns the :Expense: with id 2, and :ListExpenses: then returns the ids 3 and 1.
+
+# ids-are-kept
+After :RemoveExpense: with id 1 on a :Ledger: holding the ids 1 and 2, the remaining :Expense: still has id 2.
+
+***acceptance tests***

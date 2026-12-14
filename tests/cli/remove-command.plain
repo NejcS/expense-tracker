@@ -1,0 +1,15 @@
+---
+module: cli
+func_id: remove-command
+---
+
+***conformance tests***
+
+# remove-existing-expense
+Running "remove 2" on an :ExpenseFile: holding the ids 1 and 2 prints exactly "Removed expense #2" and returns 0, and "list" then shows only the :Expense: with id 1.
+
+# remove-unknown-id
+Running "remove 9" on an :ExpenseFile: holding the ids 1 and 2 returns 2 and writes "Error: " and a message that contains "9" to standard error.
+- The :ExpenseFile: is unchanged.
+
+***acceptance tests***
