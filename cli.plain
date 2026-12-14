@@ -48,7 +48,7 @@ description: Command-line interface for the expense tracker. Requires the ledger
 - :RunCLI: accepts one global option "--file", whose value is the :ExpenseFile: path.
   - "--file" must appear before the command name.
   - When "--file" is left out, the path is "expenses.json" in the current working directory.
-- :RunCLI: accepts exactly four commands: "add", "list", "remove", and "report".
+- :RunCLI: accepts exactly five commands: "add", "list", "remove", "report", and "total".
   - When no command is given, :RunCLI: writes a usage message to standard error and returns 2.
   - When an unknown command is given, :RunCLI: writes a usage message to standard error and returns 2.
 - When :MainExecutableFile: is run directly, it calls :RunCLI: with the command-line arguments.
@@ -102,3 +102,13 @@ The "report" command of :RunCLI: prints a :BudgetReport:.
 - When the :BudgetReport: has no :CategoryTotal: entry, it prints exactly "Nothing to report." and returns 0.
 - When :SummarizeExpenses: raises an error for an invalid "--month", the command reports it.
   - It writes "Error: " and the message to standard error and returns 2.
+
+# total-command
+The "total" command of :RunCLI: prints the sum of recorded :Expense: amounts.
+- Usage: "total [--category CATEGORY]".
+- "--category" is optional.
+- The command creates a :Ledger: for the "--file" path and calls :ListExpenses:.
+  - It passes the category filter when "--category" is given.
+- It prints the sum of the amounts of the returned :Expense: items and returns 0.
+  - The sum is exact and is written with exactly two decimal places.
+  - When no :Expense: item is returned, it prints exactly "0.00".

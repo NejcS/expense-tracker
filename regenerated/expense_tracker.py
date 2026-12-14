@@ -1,6 +1,7 @@
 import argparse
 import sys
 from datetime import date
+from decimal import Decimal
 
 from budget import Budget
 from ledger import Ledger
@@ -11,7 +12,7 @@ DEFAULT_FILE = "expenses.json"
 def _build_parser():
     parser = argparse.ArgumentParser(prog="expense_tracker.py")
     parser.add_argument("--file", default=DEFAULT_FILE, help="path of the expense file")
-    commands = parser.add_subparsers(dest="command", required=True, metavar="{add,list,remove,report}")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="{add,list,remove,report,total}")
 
     add = commands.add_parser("add", help="record an expense")
     add.add_argument("--amount", required=True)
@@ -27,6 +28,9 @@ def _build_parser():
 
     report = commands.add_parser("report", help="print totals per category")
     report.add_argument("--month")
+
+    total = commands.add_parser("total", help="print the sum of expense amounts")
+    total.add_argument("--category")
     return parser
 
 
@@ -79,7 +83,14 @@ def _report(ledger, options):
     return 0
 
 
-_HANDLERS = {"add": _add, "list": _list, "remove": _remove, "report": _report}
+def _total(ledger, options):
+    expenses = ledger.list_expenses() if options.category is None else ledger.list_expenses(options.category)
+    total = sum((Decimal(e["amount"]) for e in expenses), Decimal(0))
+    print(format(total.quantize(Decimal("0.01")), "f"))
+    return 0
+
+
+_HANDLERS = {"add": _add, "list": _list, "remove": _remove, "report": _report, "total": _total}
 
 
 def run_cli(args):
