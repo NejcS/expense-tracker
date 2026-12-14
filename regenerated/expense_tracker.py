@@ -11,7 +11,7 @@ DEFAULT_FILE = "expenses.json"
 def _build_parser():
     parser = argparse.ArgumentParser(prog="expense_tracker.py")
     parser.add_argument("--file", default=DEFAULT_FILE, help="path of the expense file")
-    commands = parser.add_subparsers(dest="command", required=True, metavar="{add,list,report}")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="{add,list,remove,report}")
 
     add = commands.add_parser("add", help="record an expense")
     add.add_argument("--amount", required=True)
@@ -21,6 +21,9 @@ def _build_parser():
 
     list_cmd = commands.add_parser("list", help="print recorded expenses")
     list_cmd.add_argument("--category")
+
+    remove = commands.add_parser("remove", help="delete an expense")
+    remove.add_argument("id", type=int)
 
     report = commands.add_parser("report", help="print totals per category")
     report.add_argument("--month")
@@ -52,6 +55,15 @@ def _list(ledger, options):
     return 0
 
 
+def _remove(ledger, options):
+    try:
+        removed = ledger.remove_expense(options.id)
+    except ValueError as error:
+        return _error(str(error))
+    print("Removed expense #{id}".format(**removed))
+    return 0
+
+
 def _report(ledger, options):
     budget = Budget(ledger)
     try:
@@ -67,7 +79,7 @@ def _report(ledger, options):
     return 0
 
 
-_HANDLERS = {"add": _add, "list": _list, "report": _report}
+_HANDLERS = {"add": _add, "list": _list, "remove": _remove, "report": _report}
 
 
 def run_cli(args):

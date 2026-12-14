@@ -41,6 +41,18 @@ class LedgerUnitTests(unittest.TestCase):
                            "category": "a", "note": ""}])
         self.assertEqual(self.ledger.add_expense("2024-01-02", "2", "a")["id"], 8)
 
+    def test_remove_unknown_id_raises_and_leaves_file(self):
+        self.ledger.add_expense("2024-03-01", "5", "food")
+        before = self.path.read_text(encoding="utf-8")
+        with self.assertRaises(ValueError) as ctx:
+            self.ledger.remove_expense(9)
+        self.assertIn("9", str(ctx.exception))
+        self.assertEqual(self.path.read_text(encoding="utf-8"), before)
+
+    def test_huge_exponent_amount_rejected(self):
+        with self.assertRaises(ValueError):
+            self.ledger.add_expense("2024-03-01", "1e100", "food")
+
     def test_amount_variants(self):
         self.assertEqual(self.ledger.add_expense("2024-01-02", "2.5", "a")["amount"], "2.50")
         self.assertEqual(self.ledger.add_expense("2024-01-02", "0.10", "a")["amount"], "0.10")
