@@ -29,9 +29,13 @@ def _parse_amount(amount):
         raise ValueError("amount must be a finite number")
     if value <= 0:
         raise ValueError("amount must be greater than zero")
-    if value != value.quantize(Decimal("0.01")):
+    try:
+        rounded = value.quantize(Decimal("0.01"))
+    except InvalidOperation:
+        raise ValueError("amount is too large")
+    if value != rounded:
         raise ValueError("amount must have at most two decimal places")
-    return format(value.quantize(Decimal("0.01")), "f")
+    return format(rounded, "f")
 
 
 class Ledger:
@@ -86,3 +90,12 @@ class Ledger:
         if category is not _NO_FILTER:
             expenses = [e for e in expenses if e["category"] == category]
         return sorted(expenses, key=lambda e: e["id"], reverse=True)
+
+    def remove_expense(self, expense_id):
+        expenses = self.load()
+        for index, expense in enumerate(expenses):
+            if expense["id"] == expense_id:
+                removed = expenses.pop(index)
+                self.save(expenses)
+                return removed
+        raise ValueError(f"no expense has id {expense_id}")

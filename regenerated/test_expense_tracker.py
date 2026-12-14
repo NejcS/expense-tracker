@@ -39,6 +39,11 @@ class ExpenseTrackerUnitTests(unittest.TestCase):
         code, _, _ = invoke("list", "--file", self.file)
         self.assertEqual(code, 2)
 
+    def test_remove_non_numeric_id_is_usage_error(self):
+        code, out, err = invoke("--file", self.file, "remove", "abc")
+        self.assertEqual((code, out), (2, ""))
+        self.assertTrue(err)
+
     def test_report_invalid_month(self):
         code, out, err = invoke("--file", self.file, "report", "--month", "2024-13")
         self.assertEqual((code, out), (2, ""))

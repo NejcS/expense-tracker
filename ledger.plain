@@ -5,6 +5,7 @@ exported_concepts:
   - :Ledger:
   - :AddExpense:
   - :ListExpenses:
+  - :RemoveExpense:
 description: Ledger module. Persistent storage and basic operations over expenses.
 ---
 
@@ -17,6 +18,8 @@ description: Ledger module. Persistent storage and basic operations over expense
 
 - :ListExpenses: is the :Ledger: operation that returns recorded :Expense: items.
 
+- :RemoveExpense: is the :Ledger: operation that deletes a recorded :Expense:.
+
 ***implementation reqs***
 
 - :Ledger: is implemented as a class named "Ledger" in a source file named "ledger.py".
@@ -28,6 +31,10 @@ description: Ledger module. Persistent storage and basic operations over expense
 
 - :ListExpenses: is implemented as a method "list_expenses(category)".
   - "category" has a default value that means "no filter".
+
+- :RemoveExpense: is implemented as a method "remove_expense(expense_id)".
+  - "expense_id" is a whole number.
+  - The method returns the removed :Expense: mapping.
 
 - Reading and writing the :ExpenseFile: are implemented as methods "load()" and "save(expenses)".
 
@@ -63,3 +70,9 @@ description: Ledger module. Persistent storage and basic operations over expense
 - With no category filter, it returns every stored :Expense:.
 - With a category filter, it returns only :Expense: items whose category is exactly equal to the filter.
 - The returned items are always sorted by "id" in descending order.
+
+# remove-expense
+:RemoveExpense: deletes the :Expense: with a given "id" and returns it.
+- Its input is a whole-number id.
+- The other :Expense: items keep their "id" and their order, and all are written back to the :ExpenseFile:.
+- When no stored :Expense: has this id, :RemoveExpense: raises an error and leaves the :ExpenseFile: unchanged.
