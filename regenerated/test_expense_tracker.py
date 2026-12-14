@@ -54,6 +54,12 @@ class ExpenseTrackerUnitTests(unittest.TestCase):
         code, out, _ = invoke("--file", self.file, "list", "--category", "b")
         self.assertEqual((code, out), (0, "No expenses recorded.\n"))
 
+    def test_total_sums_exactly_with_two_decimals(self):
+        for amount in ("0.10", "0.20"):
+            invoke("--file", self.file, "add", "--amount", amount, "--category", "a", "--date", "2024-01-01")
+        code, out, _ = invoke("--file", self.file, "total")
+        self.assertEqual((code, out), (0, "0.30\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
