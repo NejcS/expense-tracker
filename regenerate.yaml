@@ -1,5 +1,6 @@
 # The config file of the regeneration job. The regeneration service reads it at the commit to regenerate.
 spec: cli.plain
 template: template
-toolchain: python-3.11
+tools:
+  python: "3.11.18"
 output: regenerated
